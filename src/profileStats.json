@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-26",
+  "repos": 43,
+  "followers": 5,
+  "badges": 2,
+  "earned": [
+    {
+      "name": "Java",
+      "stars": 1
+    },
+    {
+      "name": "Python",
+      "stars": 1
+    }
+  ],
+  "solved": 10
+}
