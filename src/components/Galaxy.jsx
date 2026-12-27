@@ -198,7 +198,13 @@ export default function Galaxy({
   useEffect(() => {
     if (!ctnDom.current) return;
     const ctn = ctnDom.current;
+    const canvas=document.createElement('canvas')
+    if(!canvas.getContext('webgl2',{alpha:transparent,premultipliedAlpha:false})){
+      ctn.classList.add('quiet-stars')
+      return
+    }
     const renderer = new Renderer({
+      canvas,
       alpha: transparent,
       premultipliedAlpha: false
     });
@@ -215,7 +221,7 @@ export default function Galaxy({
     let program;
 
     function resize() {
-      const scale = 1;
+      const scale = Math.min(1, 1440 / Math.max(1,ctn.offsetWidth));
       renderer.setSize(ctn.offsetWidth * scale, ctn.offsetHeight * scale);
       if (program) {
         program.uniforms.uResolution.value = new Color(
@@ -261,8 +267,11 @@ export default function Galaxy({
     const mesh = new Mesh(gl, { geometry, program });
     let animateId;
 
+    let lastFrame = -Infinity;
     function update(t) {
       animateId = requestAnimationFrame(update);
+      if (t - lastFrame < 32) return;
+      lastFrame = t;
       if (!disableAnimation) {
         program.uniforms.uTime.value = t * 0.001;
         program.uniforms.uStarSpeed.value = (t * 0.001 * starSpeed) / 10.0;

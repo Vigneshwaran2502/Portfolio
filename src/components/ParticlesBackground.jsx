@@ -1,5 +1,37 @@
 import React, { useEffect, useRef } from 'react';
 
+const COLORS = ['#00ff88', '#00d4ff', '#bf00ff'];
+
+class Particle {
+  constructor(canvas) { this.canvas = canvas; this.reset(); }
+  reset() {
+    this.x = Math.random() * this.canvas.width;
+    this.y = Math.random() * this.canvas.height;
+    this.r = Math.random() * 1.8 + 0.4;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.alpha = Math.random() * 0.6 + 0.2;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > this.canvas.width) this.vx *= -1;
+    if (this.y < 0 || this.y > this.canvas.height) this.vy *= -1;
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 /**
  * Custom Canvas-based animated particle background
  * (React 19 compatible — no tsparticles dep needed)
@@ -20,39 +52,7 @@ const ParticlesBackground = () => {
     resize();
     window.addEventListener('resize', resize);
 
-    const COLORS = ['#00ff88', '#00d4ff', '#bf00ff'];
-
-    class Particle {
-      constructor() { this.reset(); }
-      reset() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.r = Math.random() * 1.8 + 0.4;
-        this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
-        this.vx = (Math.random() - 0.5) * 0.4;
-        this.vy = (Math.random() - 0.5) * 0.4;
-        this.alpha = Math.random() * 0.6 + 0.2;
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-      }
-      draw() {
-        ctx.save();
-        ctx.globalAlpha = this.alpha;
-        ctx.fillStyle = this.color;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = this.color;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    for (let i = 0; i < 120; i++) particles.push(new Particle());
+    for (let i = 0; i < 120; i++) particles.push(new Particle(canvas));
 
     const drawLines = () => {
       for (let i = 0; i < particles.length; i++) {
@@ -77,7 +77,7 @@ const ParticlesBackground = () => {
 
     const loop = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => { p.update(); p.draw(); });
+      particles.forEach(p => { p.update(); p.draw(ctx); });
       drawLines();
       animId = requestAnimationFrame(loop);
     };
