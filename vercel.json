@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/:section(home|about|skills|projects|experience|achievements|certifications|education|coding|gallery|contact|mineloop)",
+      "destination": "/index.html"
+    }
+  ]
+}
