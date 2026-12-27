@@ -1,187 +1,91 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { FiArrowRight, FiMail } from 'react-icons/fi';
+import { email, github, linkedin } from '../profile'
+import { useRef, useState } from 'react'
+import { FiGithub, FiLinkedin, FiArrowRight, FiMail, FiRefreshCw } from 'react-icons/fi'
+import portrait from '../../profile.jpg'
+import './Identity.css'
 
-const TYPING_STRINGS = [
-  'Full Stack Developer',
-  'Building Scalable Web Apps',
-  'Problem Solver',
-];
+function CircuitTree() {
+  return <svg viewBox="0 0 240 234" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    {[-1,1].map(side => <g key={side} transform={`translate(120 0) scale(${side} 1)`}>
+      {Array.from({length:10},(_,i)=>{
+        const x=5+i*3, tip=16+i*9, y=10+i*10+(i%3)*13
+        return <g key={i}>
+          <path d={`M${x+25} 232 H${x} V${y+36+tip-x} L${tip} ${y+36} V${y}`}/>
+          <circle cx={tip} cy={y} r="3"/>
+          <path d={`M${tip} ${y+24} l6 -6 v-9`}/>
+        </g>
+      })}
+    </g>)}
+    <path d="M120 232V15"/><circle cx="120" cy="12" r="4"/>
+  </svg>
+}
 
-const TypingAnimation = () => {
-  const [displayText, setDisplayText] = useState('');
-  const [stringIndex, setStringIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const current = TYPING_STRINGS[stringIndex];
-    let timeout;
-
-    if (!deleting && charIndex < current.length) {
-      timeout = setTimeout(() => setCharIndex(i => i + 1), 70);
-    } else if (!deleting && charIndex === current.length) {
-      timeout = setTimeout(() => setDeleting(true), 1800);
-    } else if (deleting && charIndex > 0) {
-      timeout = setTimeout(() => setCharIndex(i => i - 1), 40);
-    } else if (deleting && charIndex === 0) {
-      setDeleting(false);
-      setStringIndex(i => (i + 1) % TYPING_STRINGS.length);
-    }
-
-    setDisplayText(current.slice(0, charIndex));
-    return () => clearTimeout(timeout);
-  }, [charIndex, deleting, stringIndex]);
-
-  return (
-    <span>
-      <span style={{ color: '#00d4ff' }}>{displayText}</span>
-      <span
-        className="inline-block w-0.5 h-[1em] align-middle ml-0.5 animate-pulse"
-        style={{ background: '#00d4ff', boxShadow: '0 0 8px #00d4ff' }}
-      />
+function Identity() {
+  const [back,flip] = useState(false)
+  const drag = useRef({})
+  function release(event) {
+    drag.current.x = null
+    event.currentTarget.style.removeProperty('--swing')
+  }
+  return <button type="button" className="identity" aria-pressed={back}
+    onPointerDown={event=>{
+      drag.current={x:event.clientX,moved:false}
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }}
+    onPointerMove={event=>{
+      if(drag.current.x == null || (document.documentElement.classList.contains('reduce-effects') || matchMedia('(prefers-reduced-motion: reduce)').matches)) return
+      const dx=event.clientX-drag.current.x
+      if(Math.abs(dx)>5) drag.current.moved=true
+      event.currentTarget.style.setProperty('--swing',Math.max(-12,Math.min(12,-dx/9))+'deg')
+    }}
+    onPointerUp={release} onPointerCancel={release}
+    onClick={event=>{ if(!event.detail || !drag.current.moved) flip(!back) }}>
+    <span className={'credential '+(back?'turned':'')}>
+      <span className="pass face" aria-hidden={back}>
+        <span className="plate">Developer identification</span>
+        <span className="serial">VR &nbsp; / &nbsp; CSE &nbsp; / &nbsp; 2024 – 2028</span>
+        <svg viewBox="0 0 180 58" className="monogram" aria-label="VR">
+          <path fill="currentColor" fillRule="evenodd" d="M1 2H32L58 48 83 2H96L65 56H32ZM103 2H151Q177 2 177 21Q177 35 159 39L179 56H145L121 32H141Q152 32 152 21Q152 11 141 11H111L86 56H73Z"/>
+        </svg>
+        <span className="portrait"><img draggable={false} fetchPriority="high" src={portrait} alt="Vigneshwaran R"/></span>
+        <strong>Vigneshwaran R</strong>
+        <span className="plate">Full Stack Developer</span>
+      </span>
+      <span className="pass reverse" aria-hidden={!back}>
+        <span className="plate">Chennai · India</span>
+        <CircuitTree/>
+        <strong>Salesforce Certified<br/>MuleSoft Developer</strong>
+        <span>Easwari Engineering College</span>
+        <span>B.E. Computer Science &amp; Engineering</span>
+      </span>
     </span>
-  );
-};
+    <span className="flip"><FiRefreshCw/> Flip ID card</span>
+  </button>
+}
 
-const Hero = () => {
-  const scrollTo = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center overflow-hidden"
-      style={{ background: 'transparent' }}
-    >
-      {/* Dark overlay for readability */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle at center, rgba(5,5,16,0.75) 0%, transparent 80%)',
-          zIndex: 1,
-        }}
-      />
-
-      {/* Content */}
-      <div className="relative z-10 max-w-4xl mx-auto px-6 pt-24 pb-16 w-full flex flex-col items-center justify-center text-center">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs font-bold mb-8 border"
-          style={{
-            background: 'rgba(0,255,136,0.08)',
-            borderColor: 'rgba(0,255,136,0.3)',
-            color: '#00ff88',
-            boxShadow: '0 0 20px rgba(0,255,136,0.15)',
-            backdropFilter: 'blur(10px)',
-          }}
-        >
-          <span className="w-2.5 h-2.5 rounded-full bg-[#00ff88] animate-pulse" style={{ boxShadow: '0 0 10px #00ff88' }} />
-          Available for Opportunities
-        </motion.div>
-
-        {/* Name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="text-6xl md:text-8xl font-black leading-tight mb-4 tracking-tight"
-          style={{ fontFamily: 'Outfit, sans-serif' }}
-        >
-          <span
-            style={{
-              background: 'linear-gradient(135deg, #ffffff, #c2c8d4)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            Vigneshwaran
-          </span>
-        </motion.h1>
-
-        {/* Typing tagline & Subtitle */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25 }}
-          className="flex flex-col items-center gap-3 mb-8"
-        >
-          <div className="text-2xl md:text-4xl font-bold tracking-wide" style={{ fontFamily: 'Outfit, sans-serif' }}>
-            <TypingAnimation />
-          </div>
-          <div className="text-sm md:text-base font-semibold tracking-widest uppercase mt-2" style={{ color: 'rgba(255,255,255,0.7)' }}>
-            Full Stack Developer | Building Real-World Solutions
-          </div>
-        </motion.div>
-
-        {/* Bio */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
-          className="text-base md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto font-medium"
-          style={{ color: 'rgba(255,255,255,0.6)' }}
-        >
-          I build scalable and user-friendly web applications that solve real-world problems. Passionate about creating clean, efficient, and impactful digital experiences.
-        </motion.p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.55 }}
-          className="flex flex-wrap justify-center gap-5 w-full"
-        >
-          <motion.button
-            whileHover={{ scale: 1.05, boxShadow: '0 0 30px rgba(0,255,136,0.45)' }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => scrollTo('projects')}
-            className="flex items-center justify-center gap-3 px-8 py-4 rounded-xl font-bold text-sm transition-all duration-200 cursor-target"
-            style={{
-              background: 'linear-gradient(135deg, #00ff88, #00d4ff)',
-              color: '#050510',
-            }}
-          >
-            View My Work <FiArrowRight size={18} />
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.05, boxShadow: '0 0 20px rgba(0,212,255,0.25)' }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => scrollTo('contact')}
-            className="flex items-center justify-center gap-3 px-8 py-4 rounded-xl font-bold text-sm border transition-all duration-200 cursor-target"
-            style={{
-              borderColor: 'rgba(0,212,255,0.4)',
-              color: '#00d4ff',
-              background: 'rgba(0,212,255,0.06)',
-            }}
-          >
-            <FiMail size={18} /> Get In Touch
-          </motion.button>
-        </motion.div>
-
-        {/* Scroll hint */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 1 }}
-          className="mt-20 flex flex-col items-center gap-4"
-          style={{ color: 'rgba(255,255,255,0.4)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: 'bold' }}
-        >
-          Scroll to explore
-          <div
-            className="w-px h-12 animate-pulse"
-            style={{ background: 'linear-gradient(to bottom, transparent, #00ff88, transparent)' }}
-          />
-        </motion.div>
+export default function Hero(){
+  const jump = id => document.getElementById(id)?.scrollIntoView({behavior:(document.documentElement.classList.contains('reduce-effects') || matchMedia('(prefers-reduced-motion: reduce)').matches)?'instant':'smooth'})
+  return <section id="home" tabIndex={-1} className="landing">
+    <div>
+      <span className="availability">● &nbsp; Available for Opportunities</span>
+      <h1>Vigneshwaran R</h1>
+      <h2>Full Stack Developer</h2>
+      <p>I’m a Computer Science student and Salesforce Certified MuleSoft Developer. I build full-stack applications and connect systems through APIs, from fitness dashboards to a water recovery prototype.</p>
+      <dl className="hero-facts">
+        <div><dt>Remote internships</dt><dd>2</dd></div>
+        <div><dt>Featured projects</dt><dd>7</dd></div>
+        <div><dt>Salesforce certification</dt><dd>1</dd></div>
+      </dl>
+      <div className="hero-actions">
+        <button onClick={()=>jump('projects')}>View My Work <FiArrowRight/></button>
+        <button onClick={()=>jump('contact')}><FiMail/> Get In Touch</button>
       </div>
-    </section>
-  );
-};
-
-export default Hero;
+      <div className="hero-social">
+        <a href={github}><FiGithub/> GitHub</a>
+        <a href={linkedin}><FiLinkedin/> LinkedIn</a>
+        <a href={'mailto:'+email}><FiMail/> Email</a>
+      </div>
+    </div>
+    <Identity/>
+  </section>
+}
