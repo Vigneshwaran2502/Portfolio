@@ -1,291 +1,194 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { FiGithub, FiExternalLink } from 'react-icons/fi';
-import { SiEthereum, SiReact, SiNodedotjs, SiMongodb, SiPython, SiMysql, SiSpringboot, SiExpress } from 'react-icons/si';
-import { FaJava, FaChartBar } from 'react-icons/fa';
-import BorderGlow from './BorderGlow';
+import { mineVideo } from './mineLoop'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { FiArrowUpRight, FiGithub, FiGrid, FiGlobe, FiPlay, FiShoppingBag, FiMaximize2, FiX } from 'react-icons/fi'
 
+
+const account = 'https://github.com/Vigneshwaran2502'
 const projects = [
   {
-    title: 'GreenLedger',
-    subtitle: 'Blockchain Platform',
-    highlights: [
-      'Carbon tracking and sustainability platform',
-      'Transparent supply chain monitoring',
-      'Analytics dashboard for environmental insights',
-      'Secure and reliable ledger-based records',
-      'Built with React, Node.js, and MongoDB'
-    ],
-    tags: [
-      { name: 'Ethereum', icon: <SiEthereum />, color: '#627eea' },
-      { name: 'React', icon: <SiReact />, color: '#61dafb' },
-      { name: 'Node.js', icon: <SiNodedotjs />, color: '#339933' },
-      { name: 'MongoDB', icon: <SiMongodb />, color: '#47a248' },
-    ],
-    github: 'https://github.com/Vigneshwaran2502/Blockchain.git',
-    live: 'https://greenledgerblockchain.netlify.app/',
-    accent: '#00ff88',
-    glowColorHsl: '152 100 50',
-    badge: '🌿 Blockchain',
+    name:'MineLoop', type:'Sustainable mining', image:'/assets/mineloop.webp', alt:'MineLoop dashboard preview with water grades and a sample block passport',
+    description:'M-sand washing leaves water trapped in settling-pit sludge.',
+    work:'I helped our five-person team test the prototype at Easwari Engineering College. We checked where the pump sent each water grade and whether it stopped at the fill line.',
+    flow:['Measure turbidity','Enter the reading in the dashboard','Route water by grade','Refilter Grade C'],
+    challenge:'The lab instrument and the pump controller had to agree on which outlet to use.',
+    solution:'We entered turbidity readings into the dashboard and routed water by grade.',
+    result:'In bench tests, all three grades reached the intended jars. Grade C returned for filtration.',
+    stack:['Arduino Mega','Arduino Uno','Pump control'], repo:'mineloop', video:mineVideo,
+    color:'#ffbd71', x:49, y:49, surface:'solar'
   },
   {
-    title: 'FileFlowPro',
-    subtitle: 'Data Visualization Platform',
-    highlights: [
-      'Excel and CSV data visualization platform',
-      'Interactive dashboards and chart rendering',
-      'Drag-and-drop file upload support',
-      'Real-time data processing and reporting',
-      'Built with React, Python, D3.js, and Node.js'
-    ],
-    tags: [
-      { name: 'React', icon: <SiReact />, color: '#61dafb' },
-      { name: 'Python', icon: <SiPython />, color: '#3572A5' },
-      { name: 'D3.js', icon: <FaChartBar />, color: '#f9a03a' },
-      { name: 'Node.js', icon: <SiNodedotjs />, color: '#339933' },
-    ],
-    github: 'https://github.com/Vigneshwaran2502',
-    live: '#',
-    accent: '#00d4ff',
-    glowColorHsl: '190 100 50',
-    badge: '📊 Analytics',
+    name:'GreenLedger', type:'Carbon accounting', image:'/assets/greenledger.webp', alt:'GreenLedger industrial category selector',
+    description:'Carbon reporting at 1M1B required manual record keeping.',
+    work:'I added batch IDs and categories to the ledger and updated the service that creates blocks.',
+    flow:['Select a category','Record the batch ID','Add a block to the category chain','Trace the batch'],
+    challenge:'A single chain mixed unrelated batches and made records harder to trace.',
+    solution:'Each category has its own chain, with a batch ID on each record.',
+    result:'The dashboard can trace a batch within its reporting category.',
+    stack:['React','Node.js','PostgreSQL','Blockchain'],
+    repo:'Blockchain', demo:'https://greenledgerblockchain.netlify.app/',
+    color:'#54e899', x:23, y:18, surface:'earth'
   },
   {
-    title: 'Library Management',
-    subtitle: 'Management System',
-    highlights: [
-      'Book catalog and member management',
-      'Fine calculation and checkout workflows',
-      'Admin dashboard with inventory insights',
-      'Automated notifications and tracking',
-      'Built with Java, Spring Boot, MySQL, and React'
-    ],
-    tags: [
-      { name: 'Java', icon: <FaJava />, color: '#f89820' },
-      { name: 'Spring Boot', icon: <SiSpringboot />, color: '#6db33f' },
-      { name: 'MySQL', icon: <SiMysql />, color: '#00758f' },
-      { name: 'React', icon: <SiReact />, color: '#61dafb' },
-    ],
-    github: 'https://github.com/Vigneshwaran2502',
-    live: '#',
-    accent: '#bf00ff',
-    glowColorHsl: '285 100 50',
-    badge: '📚 Enterprise',
+    name:'FitSync', type:'Fitness management', image:'/assets/fitsync.webp', alt:'FitSync fitness center platform for admins, trainers and members',
+    description:'Trainers need to turn member assignments into individual workout plans.',
+    work:'I fixed how trainer dashboards load assigned members and how trainers select exercises.',
+    flow:['Load assigned profiles','Select a member','Choose exercises','Assign the workout'],
+    challenge:'Some assigned members were missing from workout planning.',
+    solution:'I included assigned fitness profiles in the dashboard query and fixed the selection controls.',
+    result:'Trainers can choose a member and assign exercises from the workout builder.',
+    stack:['MongoDB','Express','React','Node.js','JWT'], repo:'FitSync',
+    color:'#ff8733', x:67, y:78, surface:'bands'
   },
   {
-    title: 'EcoSense',
-    subtitle: 'Smart Environmental Monitoring Platform',
-    highlights: [
-      'Real-time environmental data monitoring',
-      'Tracks air quality, temperature, and pollution',
-      'Smart alerts for abnormal conditions',
-      'Interactive dashboards and analytics',
-      'Clean and responsive user interface'
-    ],
-    tags: [
-      { name: 'React', icon: <SiReact />, color: '#61dafb' },
-      { name: 'Node.js', icon: <SiNodedotjs />, color: '#339933' },
-      { name: 'Express.js', icon: <SiExpress />, color: '#ffffff' },
-      { name: 'MongoDB', icon: <SiMongodb />, color: '#47a248' },
-    ],
-    github: 'https://github.com/Vigneshwaran2502/ecosense-live.git',
-    live: 'https://ecosense-live.vercel.app/',
-    accent: '#10b981',
-    glowColorHsl: '160 84 40',
-    badge: '🌱 Sustainability',
+    name:'ZeroTrust Campus', type:'Campus security', image:'/assets/zerotrust.webp', alt:'ZeroTrust Campus secure access landing page',
+    description:'Students, faculty and admins need different levels of access to campus services.',
+    work:'I implemented server-side role checks and recorded access decisions.',
+    challenge:'Signing in alone could not determine which campus resources a user should see.',
+    solution:'Cloudflare Access verifies identity, then the application checks permissions for each role.',
+    result:'The deployed portal requires authentication and separates student, faculty and admin access.',
+    stack:['Workers','D1','React','Cloudflare Access'],
+    repo:'zerotrust-shield', demo:'https://zerotrust-campus.vigneshwaran7002.workers.dev/', restricted:true,
+    color:'#91a6ba', x:80, y:47, surface:'secure'
   },
-];
+  {
+    name:'EcoSense', type:'Energy monitoring', image:'/assets/eco.webp', alt:'EcoSense real-time dashboard',
+    description:'Power overloads can go unnoticed without live monitoring.',
+    work:'I configured the app, documented the setup and added dashboard screenshots.',
+    challenge:'An overload can disappear in a stream of changing measurements.',
+    solution:'Our team connected MQTT alerts to the dashboard alongside live power readings.',
+    result:'The dashboard shows electrical readings, cost estimates and overload alerts in one place.',
+    stack:['IoT','MQTT','React','Vite'],
+    repo:'ecosense-live', demo:'https://ecosense-live.vercel.app/',
+    color:'#468fff', x:68, y:13, surface:'energy'
+  },
+  {
+    name:'PlaceLink', type:'Campus placement portal', image:'/assets/placelink.webp', alt:'PlaceLink campus placement portal and student sign-in',
+    description:'Students need to see how well their résumés match a job before applying.',
+    work:'I implemented résumé analysis, manual rescans and student login verification by one-time code.',
+    challenge:'A missing résumé could leave the student dashboard loading indefinitely.',
+    solution:'I fixed the missing-file check and added a rescan action for updated résumés.',
+    result:'Students can rerun the analysis and review their match score and skill gaps.',
+    stack:['React','Flask','SQLite','Redis','Groq API'], repo:'Placement-Portal-Application',
+    color:'#29dcef', x:17, y:48, surface:'data'
+  },
+  {
+    name:'RetailEdge AI', type:'Retail intelligence', icon:FiShoppingBag,
+    description:'Retail teams need to spot growing checkout queues in live camera feeds.',
+    work:'I updated queue tracking and corrected the camera lane boundaries.',
+    challenge:'Brief changes in a camera frame made queue alerts switch on and off.',
+    solution:'I used separate thresholds for entering and leaving the queue alert state.',
+    result:'Queue alerts stay stable when detections fluctuate near the threshold.',
+    stack:['Edge AI','Computer vision','Real-time dashboard'], repo:'SIH_2026',
+    color:'#bb7aff', x:26, y:77, surface:'ringed'
+  }
+]
 
-const ProjectCard = ({ project, index }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 50 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: '-60px' }}
-    transition={{ duration: 0.6, delay: index * 0.15 }}
-    whileHover={{ y: -8 }}
-    className="group relative transition-all duration-300 h-full"
-  >
-    <BorderGlow
-      edgeSensitivity={30}
-      glowColor={project.glowColorHsl}
-      backgroundColor="#0a0a1a"
-      borderRadius={16}
-      glowRadius={40}
-      glowIntensity={1}
-      coneSpread={25}
-      animated={false}
-      colors={[project.accent, project.accent, project.accent]}
-      className="flex flex-col h-full !border-0"
-    >
-      {/* Top accent bar */}
-      <div
-        className="h-px w-full transition-all duration-500 group-hover:opacity-100 opacity-50 absolute top-0"
-        style={{ background: `linear-gradient(90deg, transparent, ${project.accent}, transparent)` }}
-      />
-
-      <div className="flex flex-col h-full z-10 relative rounded-2xl overflow-hidden pointer-events-auto">
-        {/* Header */}
-        <div className="p-6 pb-4">
-          <div className="flex items-start justify-between mb-3">
-            <span
-              className="text-xs font-semibold px-2.5 py-1 rounded-full"
-              style={{
-                background: `${project.accent}18`,
-                color: project.accent,
-                border: `1px solid ${project.accent}30`,
-              }}
-            >
-              {project.badge}
-            </span>
-            <div className="flex gap-2">
-              <motion.a
-                whileHover={{ scale: 1.15, color: project.accent }}
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-1.5 rounded-lg transition-colors cursor-target"
-                style={{ color: 'rgba(255,255,255,0.5)' }}
-              >
-                <FiGithub size={17} />
-              </motion.a>
-              <motion.a
-                whileHover={{ scale: 1.15, color: project.accent }}
-                href={project.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-1.5 rounded-lg transition-colors cursor-target"
-                style={{ color: 'rgba(255,255,255,0.5)' }}
-              >
-                <FiExternalLink size={17} />
-              </motion.a>
-            </div>
-          </div>
-
-          <h3
-            className="text-xl font-bold text-white mb-1"
-            style={{ fontFamily: 'Outfit, sans-serif' }}
-          >
-            {project.title}
-          </h3>
-          <p className="text-xs font-medium mb-3" style={{ color: project.accent }}>
-            {project.subtitle}
-          </p>
-          {project.description && (
-            <p className="text-sm leading-relaxed mb-3" style={{ color: 'rgba(255,255,255,0.55)' }}>
-              {project.description}
-            </p>
-          )}
-          {project.highlights && (
-            <ul className="list-disc list-inside text-sm leading-relaxed space-y-1.5" style={{ color: 'rgba(255,255,255,0.65)' }}>
-              {project.highlights.map((h, i) => (
-                <li key={i}>{h}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* Tags */}
-        <div className="mt-auto p-6 pt-4 border-t" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
-          <div className="flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <span
-                key={tag.name}
-                className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium"
-                style={{
-                  background: `${tag.color}12`,
-                  color: tag.color,
-                  border: `1px solid ${tag.color}30`,
-                }}
-              >
-                <span className="text-xs">{tag.icon}</span>
-                {tag.name}
-              </span>
-            ))}
-          </div>
-        </div>
+function Screenshot({project}) {
+  const dialog = useRef(null)
+  return <>
+    <button className="preview-button" aria-label={'Enlarge '+project.name+' screenshot'}
+      onClick={()=>dialog.current.showModal()}>
+      <img loading="lazy" className="project-art" src={project.image} alt={project.alt}/>
+      <span><FiMaximize2/></span>
+    </button>
+    <dialog className="preview-modal" ref={dialog} aria-label={project.name+' screenshot'}
+      onClick={event=>{if(event.target===dialog.current) dialog.current.close()}}>
+      <div><strong>{project.name}</strong>
+        <button aria-label="Close screenshot" onClick={()=>dialog.current.close()}><FiX/></button>
       </div>
-    </BorderGlow>
-  </motion.div>
-);
+      <img src={project.image} alt={project.alt} loading="lazy"/>
+    </dialog>
+  </>
+}
 
-const Projects = () => (
-  <section
-    id="projects"
-    className="py-28 relative overflow-hidden"
-    style={{ background: 'transparent' }}
-  >
-    <div
-      className="absolute top-1/2 right-0 w-96 h-96 rounded-full pointer-events-none"
-      style={{
-        background: 'radial-gradient(circle, rgba(191,0,255,0.05) 0%, transparent 70%)',
-        filter: 'blur(50px)',
-      }}
-    />
-
-    <div className="max-w-7xl mx-auto px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-        className="text-center mb-16"
-      >
-        <span
-          className="text-xs font-mono font-semibold tracking-widest uppercase mb-3 block"
-          style={{ color: '#00ff88' }}
-        >
-          My Work
-        </span>
-        <h2
-          className="text-4xl md:text-5xl font-black text-white"
-          style={{ fontFamily: 'Outfit, sans-serif' }}
-        >
-          Featured{' '}
-          <span
-            style={{
-              background: 'linear-gradient(135deg, #00ff88, #00d4ff)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            Projects
-          </span>
-        </h2>
-        <p className="mt-4 text-sm max-w-lg mx-auto" style={{ color: 'rgba(255,255,255,0.5)' }}>
-          A selection of projects built with passion, precision, and purpose.
-        </p>
-      </motion.div>
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((project, i) => (
-          <ProjectCard key={project.title} project={project} index={i} />
-        ))}
+function ProjectCard({project}) {
+  const {name, type, description, stack, repo, demo, restricted, image, icon: Icon, color}=project
+  return <article className="project-card" style={{'--planet':color}}>
+    {image ? <Screenshot project={project}/> :
+      <div className="project-art diagram" aria-hidden="true"><Icon/><span>{project.type}</span></div>}
+    <div className="project-copy">
+      <small>{type}</small>
+      <h3>{name}</h3>
+      <p>{description}</p>
+      {project.work && <div className="case-notes">
+        <p><b>My contribution</b> {project.work}</p>
+        <details key={name}><summary>{project.flow ? "Case study and workflow" : "Challenge and solution"}</summary>
+          <p><b>Challenge</b>{project.challenge}</p><p><b>Solution</b>{project.solution}</p>
+          {project.flow && <ol className="case-flow" aria-label={name+" workflow"}>{project.flow.map(step=><li key={step}>{step}</li>)}</ol>}
+        </details>
+        <p><b>Outcome</b> {project.result}</p>
+      </div>}
+      <ul>{stack.map(tag=><li key={tag}>{tag}</li>)}</ul>
+      <div className="project-links">
+        {project.video && <a href={project.video} target="_blank" rel="noreferrer"><FiPlay/> Watch on Drive</a>}
+        {project.video && <a href="#mineloop">Field visits &amp; testing</a>}
+        {demo && <a href={demo} target="_blank" rel="noreferrer">{restricted?'Portal · Sign-in required':'Live demo'} <FiArrowUpRight/></a>}
+        {repo && <a href={account+'/'+repo} target="_blank" rel="noreferrer" aria-label={name+' on GitHub'}><FiGithub/> GitHub</a>}
       </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-        className="mt-12 text-center"
-      >
-        <motion.a
-          whileHover={{ scale: 1.05, boxShadow: '0 0 20px rgba(0,255,136,0.2)' }}
-          href="https://github.com/Vigneshwaran2502"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border text-sm font-semibold transition-all cursor-target"
-          style={{
-            borderColor: 'rgba(0,255,136,0.3)',
-            color: '#00ff88',
-            background: 'rgba(0,255,136,0.05)',
-          }}
-        >
-          <FiGithub size={16} /> View All on GitHub
-        </motion.a>
-      </motion.div>
     </div>
-  </section>
-);
+  </article>
+}
 
-export default Projects;
+const planets=projects.filter(p=>p.surface)
+const narrow = window.matchMedia('(max-width: 767px)')
+function subscribe(update){
+  narrow.addEventListener('change',update)
+  return ()=>narrow.removeEventListener('change',update)
+}
+export default function Projects(){
+  const [selected,select]=useState(projects[0])
+  const mobile=useSyncExternalStore(subscribe,()=>narrow.matches)
+  const [mode,setMode]=useState(null)
+  const view=mode ?? (mobile?'cards':'galaxy')
+  const [card,setCard]=useState(0)
+  const grid=view==='grid'
+  const index=planets.indexOf(selected)
+  const step=delta=>select(planets[(index+delta+planets.length)%planets.length])
+  return <>
+    <small>My work</small>
+    <h2>Project <span>Galaxy</span></h2>
+    <div className="project-modes">
+      {mobile && view!=='cards' && <button className="view-toggle" onClick={()=>setMode('cards')}>Browse cards</button>}
+      {view!=='galaxy' && <button className="view-toggle" onClick={()=>setMode('galaxy')}><FiGlobe/> Explore galaxy</button>}
+      {!grid && <button className="view-toggle" onClick={()=>setMode('grid')}><FiGrid/> View all {projects.length} projects</button>}
+    </div>
+    {view==='cards' ? <div className="project-browser">
+      <div className="orbit-controls">
+        <button aria-label="Previous project" onClick={()=>setCard((card+projects.length-1)%projects.length)}>←</button>
+        <label>Project {card+1} of {projects.length}
+          <select aria-label="Choose project" value={card} onChange={e=>setCard(Number(e.target.value))}>
+            {projects.map((project,i)=><option key={project.name} value={i}>{project.name}</option>)}
+          </select>
+        </label>
+        <button aria-label="Next project" onClick={()=>setCard((card+1)%projects.length)}>→</button>
+      </div>
+      <div aria-live="polite"><ProjectCard key={card} project={projects[card]}/></div>
+    </div> :
+    grid ? <div className="project-grid">{projects.map(project=><ProjectCard key={project.name} project={project}/>)}</div> :
+      <div className="explorer">
+        <div>
+          <div className="star-map" onKeyDown={event=>{
+            if(!['ArrowRight','ArrowLeft'].includes(event.key)) return
+            event.preventDefault()
+            const buttons=Array.from(event.currentTarget.querySelectorAll('button'))
+            const next=(buttons.indexOf(event.target)+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length
+            buttons[next].focus()
+            select(planets[next])
+          }} role="group" aria-label="Select a project planet">
+            {planets.map(p=>
+              <button key={p.name} aria-pressed={selected===p} style={{left:p.x+'%',top:p.y+'%','--planet':p.color}}
+                onClick={()=>select(p)}>
+                <span className={'planet '+p.surface}/>{p.name}
+              </button>)}
+          </div>
+          <div className="orbit-controls">
+            <button aria-label="Previous project" onClick={()=>step(-1)}>←</button>
+            <span>{index+1} / {planets.length} · {selected.name}</span>
+            <button aria-label="Next project" onClick={()=>step(1)}>→</button>
+          </div>
+        </div>
+        <div aria-live="polite" aria-atomic="true"><ProjectCard key={selected.name} project={selected}/></div>
+      </div>}
+    <a className="view-toggle" href={account}><FiGithub/> All repositories</a>
+  </>
+}

@@ -1,19 +1,130 @@
 @import "tailwindcss";
 
-body {
-  background-color: #000;
-  color: white;
+.tracker-intro {
+  height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: black;
+}
+.tracker-intro video {
+  width: min(98vw, 660px, calc((100dvh - 80px) * .923));
+  aspect-ratio: 580 / 628;
+}
+.tracker-intro button {
+  font: 600 15px monospace;
+  padding: 12px 20px;
+  color: #ffd6a5;
+  cursor: pointer;
+}
+.tracker-intro button:is(:hover, :focus-visible) {
+  color: #ffa450;
+  outline: 2px solid currentColor;
 }
 
-@theme {
-  --color-neon-green: #00ff88;
-  --color-neon-blue: #00d4ff;
-  --color-neon-purple: #bf00ff;
-  --color-dark-900: #050510;
-  --color-dark-800: #0a0a1a;
-  --color-dark-700: #0f0f25;
-  --color-dark-600: #16162a;
-  --color-glass: rgba(255, 255, 255, 0.05);
-  --font-family-sans: 'Outfit', 'Inter', sans-serif;
-  --font-family-mono: 'JetBrains Mono', monospace;
+:root {
+  color-scheme: dark;
+  --page:#090807;
+  --ink:#fff4e6;
+  --muted:#c5b9ad;
+  --accent:#e99a58;
+  --highlight:#ffd6a5;
+  --on-accent:#170e08;
+  --line:#604631;
+  --panel:#171310f5;
+  --field:#28201b;
+  --field-border:#a07c60;
+  --nav:#110e0bf5;
+  --haze:radial-gradient(circle,#090807cf,#09080766);
+  --shadow:0 14px 40px #0005, inset 0 1px #ffb8750d;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --page:#faf5ee;
+  --ink:#211913;
+  --muted:#62554b;
+  --accent:#92451b;
+  --highlight:#713714;
+  --on-accent:#fffcf7;
+  --line:#d5baa2;
+  --panel:#fffcf7f5;
+  --field:#f0e5d7;
+  --field-border:#96765d;
+  --nav:#fffcf7f5;
+  --haze:transparent;
+  --shadow:0 14px 42px #71371411;
+  --item-ink:#713714;
+}
+body{background:var(--page);color:var(--ink);font-family:Inter,sans-serif}
+button{cursor:pointer}
+:is(a,button,summary):focus-visible{outline:3px solid var(--highlight);outline-offset:4px}
+.galaxy-container{opacity:.55;filter:sepia(.58)}
+.atmosphere{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 80% 25%,#f6dcc1,transparent 46%),radial-gradient(circle at 18% 77%,#f2e3cf,transparent 38%)}
+.atmosphere:after{content:'';position:absolute;inset:0;background-image:radial-gradient(#92451b40 1px, transparent 2px),radial-gradient(#7137142e 1px,transparent 2px);background-size:83px 119px,137px 95px}
+@media(prefers-reduced-motion:no-preference){.atmosphere:after{animation:drift 40s linear infinite}}
+@keyframes drift{to{background-position:83px -119px,-137px -95px}}
+:is(#about,#skills,#contact) :is(.rounded-2xl,.rounded-xl).border{box-shadow:var(--shadow)!important;border-color:var(--line)!important}
+#skills .border-glow-card{background:var(--field);box-shadow:0 2px 6px #21191312!important}
+[data-theme=light] #skills .border-glow-card span:first-child{color:var(--highlight)!important;filter:none!important}
+#contact :is(input,textarea)::placeholder{color:var(--muted)}
+#contact :is(input,textarea):focus{outline:2px solid var(--accent)!important;outline-offset:2px}
+#contact a{border-color:var(--line)!important}
+
+.quiet-stars{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 20% 10%,#bd642615,transparent 55%),radial-gradient(#f8cb932e 1px,transparent 1.4px) 0 0/67px 71px,radial-gradient(#fff2 1px,transparent 1.4px) 20px 10px/113px 97px}
+@media(max-width:700px){#skills,#contact{padding-block:56px}#contact input,#contact textarea{font-size:16px}}
+
+#skills,#projects,#contact{scroll-margin-top:64px}
+#contact :is(input,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#contact fieldset{min-inline-size:0}
+@media(max-width:500px){#contact .grid>div{min-width:0;overflow-wrap:anywhere}}
+.skip-main{position:fixed;left:8px;top:8px;transform:translateY(-160%);z-index:99999;background:var(--panel);color:var(--ink);padding:12px}
+.skip-main:focus{transform:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:767px){
+ #skills{padding-block:52px}
+ #skills .mb-16{margin-bottom:22px}
+ #skills .px-6{padding-inline:14px}
+ #skills .tech-pills{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #skills .tech-pills button{min-height:44px}
+ #skills .skill-filter{gap:6px;margin-bottom:16px}
+ #skills .skill-filter button{padding:6px 10px;font-size:13px;min-height:44px}
+ #skills .logo-strip{margin-top:32px}
+}
+html.reduce-effects{--track:0px;scroll-behavior:auto}
+.reduce-effects .scroll-track,.reduce-effects .scroll-runner{display:none}
+.reduce-effects *,.reduce-effects *::before,.reduce-effects *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.theme-switch[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.memories .photo-filters{margin-bottom:12px}
+.reduce-effects .doom-lane,.reduce-effects .loop-control{display:none}
+
+/* Reserve offscreen section space until the browser lays it out near the viewport. */
+@supports (content-visibility: auto) {
+  #experience, #achievements, #certifications, #education, #coding, #gallery {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--section-size);
+  }
+  #experience { --section-size: 640px }
+  #achievements { --section-size: 1230px }
+  #certifications { --section-size: 730px }
+  #education { --section-size: 440px }
+  #coding { --section-size: 330px }
+  #gallery { --section-size: 570px }
+  @media(max-width: 800px) {
+    #experience { --section-size: 960px }
+    #achievements { --section-size: 1490px }
+    #certifications { --section-size: 1090px }
+    #education { --section-size: 600px }
+    #coding { --section-size: 700px }
+    #gallery { --section-size: 440px }
+  }
+}
+
+/* Approximate only the unloaded content, excluding the section padding. */
+#skills .section-space {height:880px}
+#projects .section-space {height:1080px}
+#contact .section-space {height:815px}
+@media(max-width:767px){
+  #skills .section-space {height:575px}
+  #contact .section-space {height:1040px}
 }
