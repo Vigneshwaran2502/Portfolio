@@ -1,6 +1,10 @@
+import GooeyNav from './GooeyNav'
+import { FiArrowUp } from 'react-icons/fi'
+import ScrollRunner from './ScrollRunner'
+import './ScrollTrack.css'
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiMenu, FiX, FiDownload } from 'react-icons/fi';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { FiZap, FiSun, FiMoon, FiMenu, FiX, FiChevronDown, FiDownload, FiFileText } from 'react-icons/fi';
 
 const navLinks = [
   { label: 'Home', href: '#home' },
@@ -8,34 +12,156 @@ const navLinks = [
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
+  { label: 'Achievements', href: '#achievements' },
+  { label: 'Certifications', href: '#certifications' },
+  { label: 'Education', href: '#education' },
+  { label: 'Coding', href: '#coding' },
+  { label: 'Beyond the Code', href: '#gallery' },
   { label: 'Contact', href: '#contact' },
 ];
 
-const Navbar = () => {
+const journey = navLinks.slice(4,-1)
+const desktopQuery = window.matchMedia('(min-width: 1024px)')
+function observeDesktop(update){
+  desktopQuery.addEventListener('change',update)
+  return ()=>desktopQuery.removeEventListener('change',update)
+}
+function SectionLinks({active,go,desktop=false,light}){
+  const [pending,setPending] = useState(null)
+  useEffect(()=>{
+    if(pending===null) return
+    let timer
+    function reset(){
+      clearTimeout(timer)
+      timer=setTimeout(()=>setPending(null),160)
+    }
+    reset()
+    window.addEventListener('scroll',reset)
+    return ()=>{clearTimeout(timer);window.removeEventListener('scroll',reset)}
+  },[pending])
+  const [open,setOpen] = useState(false)
+  const trigger = React.useRef(null)
+  const group = React.useRef(null)
+  useEffect(()=>{
+    if(!open) return
+    function outside(e){ if(!group.current?.contains(e.target)) setOpen(false) }
+    document.addEventListener('pointerdown',outside)
+    return ()=>document.removeEventListener('pointerdown',outside)
+  },[open])
+  function item(link){
+    return <li key={link.href}><button aria-current={active===link.label?'location':undefined}
+      onClick={()=>{setOpen(false);go(link.href)}}>{link.label==='Coding'?'Coding profiles':link.label}</button></li>
+  }
+  const groupProps = {
+    ref:group,
+    onBlur:e=>{if(!e.currentTarget.contains(e.relatedTarget)) setOpen(false)},
+    onKeyDown:e=>{if(e.key==='Escape' && open){e.stopPropagation();setOpen(false);trigger.current.focus()}}
+  }
+  const menu = open && <ul className="site-links">
+    {['Professional','Academic','Personal'].map((title,i)=>
+      <React.Fragment key={title}>
+        <li className="journey-heading">{title}</li>
+        {[journey.slice(0,3),journey.slice(3,5),journey.slice(5)][i].map(item)}
+      </React.Fragment>)}
+  </ul>
+  const inJourney = journey.some(l=>l.label===active)
+  if(desktop){
+    const items = [...navLinks.slice(0,4),{
+      label:'Journey',groupProps,menu,trigger,open
+    },navLinks.at(-1)]
+    const current = inJourney ? 4 : active==="Contact" ? 5 : navLinks.findIndex(l=>l.label===active)
+    return <GooeyNav items={items} activeIndex={open?4:pending??current}
+      theme={light?'light':'dark'} frame={false} color="#f6a556" activeTextColor="#241509"
+      particleCount={7} animationTime={410} spread={22} timeVariance={80} wobble={0.2}
+      onChange={(index,link)=>{
+        if(link.groupProps){setOpen(!open);return}
+        setOpen(false)
+        setPending(index)
+        go(link.href)
+      }}/>
+  }
+  return <>
+    {navLinks.slice(0,4).map(item)}
+    <li {...groupProps} className="path-group">
+      <button ref={trigger} aria-expanded={open} className={inJourney?'current':''} onClick={()=>setOpen(!open)}>
+        Journey <FiChevronDown aria-hidden="true"/>
+      </button>
+      {menu}
+    </li>
+    {item(navLinks.at(-1))}
+  </>
+}
+
+const Navbar = ({ light, toggleTheme, quiet, toggleEffects }) => {
+  const desktop = React.useSyncExternalStore(observeDesktop,()=>desktopQuery.matches)
+  const [showTop,setShowTop] = useState(false)
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState('Home');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [slot,setSlot] = useState('home');
+  const [themeVisit,setThemeVisit] = useState(false);
+  const themeTimer = React.useRef();
+  useEffect(()=>{
+    if(!menuOpen) return
+    function close(){ setMenuOpen(false) }
+    function outside(event){ if(!event.target.closest('.portfolio-nav')) close() }
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('focusin',outside)
+    window.addEventListener('scroll',close,{passive:true})
+    desktopQuery.addEventListener('change',close)
+    return ()=>{
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('focusin',outside)
+      window.removeEventListener('scroll',close)
+      desktopQuery.removeEventListener('change',close)
+    }
+  },[menuOpen])
+  function changeTheme(){
+    toggleTheme();
+    setThemeVisit(true);
+    clearTimeout(themeTimer.current);
+    themeTimer.current = setTimeout(()=>setThemeVisit(false),2200);
+  }
+  const track = React.useRef(null);
 
   useEffect(() => {
+    let lastY = window.scrollY;
+    let stopWalking;
+    const bar = track.current;
+    const sections = navLinks.map(link=>document.querySelector(link.href));
     const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const maxScroll = document.body.scrollHeight - window.innerHeight;
-      setScrolled(scrollY > 50);
-      setProgress((scrollY / maxScroll) * 100);
-
-      // Determine active section
-      const sections = navLinks.map(l => l.label);
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i].toLowerCase());
-        if (el && scrollY >= el.offsetTop - 120) {
-          setActive(sections[i]);
-          break;
-        }
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollY = Math.min(maxScroll, Math.max(0, window.scrollY));
+      const delta = scrollY - lastY;
+      lastY = scrollY;
+      const style = bar.style;
+      style.setProperty('--read', scrollY / maxScroll);
+      if (delta) {
+        style.setProperty('--facing', delta > 0 ? 1 : -1);
+        bar.classList.add('walking');
+        clearTimeout(stopWalking);
+        stopWalking = setTimeout(() => bar.classList.remove('walking'), 420);
       }
+      setScrolled(scrollY > 50);
+      setShowTop(scrollY > window.innerHeight * 0.85);
+
+      const index = sections.findLastIndex(el=>el && el.getBoundingClientRect().top <= Math.max(160,window.innerHeight*.3));
+      const link = navLinks[Math.max(0,index)];
+      setActive(link.label);
+      setSlot(link.href.slice(1));
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const observer = new ResizeObserver(handleScroll);
+    observer.observe(document.body);
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      clearTimeout(themeTimer.current);
+      clearTimeout(stopWalking);
+      observer.disconnect();
+      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const scrollTo = (href) => {
@@ -45,118 +171,72 @@ const Navbar = () => {
     
     setMenuOpen(false);
     
-    // Exact navbar offset to prevent content obscuring
-    const targetPosition = id === 'home' ? 0 : el.getBoundingClientRect().top + window.scrollY - 80;
-    const startPosition = window.scrollY;
-    const distance = targetPosition - startPosition;
-    
-    // Scale duration dynamically by distance so long jumps aren't jarringly fast
-    // Min: 750ms, Max: 1800ms
-    const baseDuration = 750;
-    const distanceDelay = Math.abs(distance) / 4; 
-    const duration = Math.min(Math.max(baseDuration + distanceDelay, 800), 1800);
-    
-    let start = null;
-
-    // Premium Ease-in-out easing function
-    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-    const animation = (currentTime) => {
-      if (start === null) start = currentTime;
-      const timeElapsed = currentTime - start;
-      const progress = Math.min(timeElapsed / duration, 1);
-      
-      window.scrollTo(0, startPosition + distance * easeInOutCubic(progress));
-      
-      if (timeElapsed < duration) {
-        requestAnimationFrame(animation);
-      }
-    };
-
-    requestAnimationFrame(animation);
+    el.tabIndex = -1;
+    el.focus({preventScroll:true});
+    el.scrollIntoView({behavior: quiet || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   };
 
   return (
     <>
-      {/* Scroll Progress Bar */}
-      <div
-        className="fixed top-0 left-0 h-[2px] z-[100] transition-all duration-100"
-        style={{
-          width: `${progress}%`,
-          background: 'linear-gradient(90deg, #00ff88, #00d4ff, #bf00ff)',
-          boxShadow: '0 0 8px #00ff88',
-        }}
-      />
+      <div ref={track} className="scroll-track" aria-hidden="true" style={{'--facing':1}}>
+        <ScrollRunner slot={themeVisit ? 'theme' : slot}/>
+      </div>
 
-      <motion.nav
+      <Motion.nav
+        onKeyDown={e=>{if(e.key==='Escape' && menuOpen){setMenuOpen(false);e.currentTarget.querySelector('[aria-label="Navigation menu"]').focus()}}}
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`portfolio-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
             ? 'backdrop-blur-xl border-b border-white/10'
             : 'bg-transparent'
         }`}
-        style={scrolled ? { background: 'rgba(5, 5, 16, 0.85)' } : {}}
+        style={scrolled ? { background: 'var(--nav)' } : {}}
       >
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 py-4 flex items-center justify-between">
           {/* Logo */}
-          <motion.a
+          <Motion.a
             href="#home"
             onClick={(e) => { e.preventDefault(); scrollTo('#home'); }}
             whileHover={{ scale: 1.05 }}
             className="font-mono text-xl font-bold cursor-target"
-            style={{ color: '#00ff88', textShadow: '0 0 12px #00ff88' }}
+            style={{ color: 'var(--accent)', textShadow: light ? 'none' : '0 0 12px var(--accent)' }}
           >
             {'<V />'}
-          </motion.a>
+          </Motion.a>
 
           {/* Desktop Links */}
-          <ul className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <li key={link.label}>
-                <button
-                  onClick={() => scrollTo(link.href)}
-                  className="relative text-sm font-medium tracking-wide transition-colors duration-200 group cursor-target"
-                  style={{
-                    color: active === link.label ? '#00ff88' : 'rgba(255,255,255,0.7)',
-                    textShadow: active === link.label ? '0 0 10px #00ff88' : 'none',
-                  }}
-                >
-                  {link.label}
-                  <span
-                    className="absolute -bottom-1 left-0 h-[1px] w-0 group-hover:w-full transition-all duration-300"
-                    style={{ background: 'linear-gradient(90deg, #00ff88, #00d4ff)' }}
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-
+          {desktop && <SectionLinks desktop light={light} active={active} go={scrollTo}/>}
+          {desktop && <button className="theme-switch" aria-label="Reduce effects" title="Reduce effects" aria-pressed={quiet} onClick={toggleEffects}><FiZap/></button>}
+          <button className="theme-switch" onClick={changeTheme}
+            aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}>
+            {light ? <FiMoon size={20}/> : <FiSun size={20}/>}
+          </button>
           {/* Resume Button */}
-          <div className="hidden md:flex items-center gap-4">
-            <motion.a
-              whileHover={{ scale: 1.05, boxShadow: '0 0 20px rgba(0,255,136,0.4)' }}
+          <div className="flex items-center">
+            <Motion.a
+              whileHover={{ scale: 1.05, boxShadow: '0 0 20px rgba(233,154,88,0.4)' }}
               whileTap={{ scale: 0.95 }}
               href="/assets/Vigneshwaran_Resume.pdf"
-              download="Vigneshwaran_Resume.pdf"
+              rel="noopener noreferrer"
               target="_blank"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border transition-all duration-200 cursor-target"
+              className="flex items-center gap-2 min-h-11 px-2 sm:px-4 py-2 rounded-lg text-sm font-semibold border transition-all duration-200 cursor-target"
               style={{
-                borderColor: '#00ff88',
-                color: '#00ff88',
-                background: 'rgba(0,255,136,0.05)',
+                borderColor: 'var(--accent)',
+                color: 'var(--accent)',
+                background: 'rgba(233,154,88,0.05)',
               }}
             >
-              <FiDownload size={14} />
-              Resume
-            </motion.a>
+              <FiFileText aria-hidden="true" size={16} />
+              <span><span className="hidden min-[360px]:inline">View </span>résumé</span>
+            </Motion.a>
           </div>
 
           {/* Mobile Hamburger */}
           <button
-            className="md:hidden text-white cursor-target"
-            onClick={() => setMenuOpen(!menuOpen)}
+            className="lg:hidden grid place-items-center size-11 shrink-0 text-[var(--ink)] cursor-target"
+            aria-label="Navigation menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
           </button>
@@ -165,43 +245,37 @@ const Navbar = () => {
         {/* Mobile Menu */}
         <AnimatePresence>
           {menuOpen && (
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden border-t border-white/10"
-              style={{ background: 'rgba(5, 5, 16, 0.97)' }}
+              className="lg:hidden max-h-[calc(100dvh-112px)] overflow-y-auto border-t border-white/10"
+              style={{ background: 'var(--nav)' }}
             >
-              <ul className="flex flex-col px-6 py-4 gap-4">
-                {navLinks.map((link) => (
-                  <li key={link.label}>
-                    <button
-                      onClick={() => scrollTo(link.href)}
-                      className="text-sm font-medium w-full text-left py-2 cursor-target"
-                      style={{
-                        color: active === link.label ? '#00ff88' : 'rgba(255,255,255,0.7)',
-                      }}
-                    >
-                      {link.label}
-                    </button>
-                  </li>
-                ))}
+              <ul className="site-links flex flex-col px-6 py-3">
+                <SectionLinks active={active} go={scrollTo}/>
+                <li><button onClick={toggleEffects} aria-pressed={quiet}><FiZap/> Reduce effects · {quiet?"On":"Off"}</button></li>
                 <li>
                   <a
                     href="/assets/Vigneshwaran_Resume.pdf"
                     download="Vigneshwaran_Resume.pdf"
                     target="_blank"
                     className="flex items-center gap-2 text-sm font-semibold py-2 cursor-target"
-                    style={{ color: '#00ff88' }}
+                    style={{ color: 'var(--accent)' }}
                   >
                     <FiDownload size={14} /> Download Resume
                   </a>
                 </li>
               </ul>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
-      </motion.nav>
+      </Motion.nav>
+      {showTop && !menuOpen && <button className="return-top" aria-label="Back to top" title="Back to top"
+        onClick={()=>{
+          if(location.hash) history.replaceState(null,'',location.pathname+location.search)
+          scrollTo('#home')
+        }}><FiArrowUp aria-hidden="true"/></button>}
     </>
   );
 };
