@@ -1,56 +1,68 @@
-# 🚀 Vigneshwaran's Developer Portfolio
+# Vigneshwaran R · Developer Portfolio
 
-A futuristic, high-performance portfolio website built to showcase my projects, skills, and experience. It features a fully responsive design, premium dark-themed glassmorphism UI, interactive 3D elements, and butter-smooth scrolling navigation.
+[**Visit the portfolio**](https://vigneshwaranr.vercel.app/) · [Projects](https://vigneshwaranr.vercel.app/projects) · [Résumé (PDF)](https://vigneshwaranr.vercel.app/assets/Vigneshwaran_Resume.pdf) · [Contact](https://vigneshwaranr.vercel.app/contact)
 
-## 🌟 Live Demo
-[Insert Your Vercel/Netlify Live Link Here]
+[![Vigneshwaran R’s portfolio preview. Open the live website.](public/portfolio-preview.png)](https://vigneshwaranr.vercel.app/)
 
-## ✨ Key Features
+I'm a Computer Science and Engineering student at Easwari Engineering College, Chennai, and a Salesforce Certified MuleSoft Developer. I built this portfolio to share my work in full-stack development and API integration, along with the people and experiences that shaped it.
 
-- **WebGL Galaxy Background:** Stunning interactive 3D particle background tracking cursor movements across the hero section.
-- **Glassmorphism UI:** Seamless semi-transparent cards with backdrop-blurs, glowing borders, and drop shadows.
-- **Premium Animations:** High-end viewport intersection animations, smooth scroll easings, and typing effects powered by `framer-motion`.
-- **Dynamic Projects Grid:** Fully responsive flex-grids displaying project features cleanly via quick-scan bullet points.
-- **Interactive Experience Timeline:** A glowing vertical center-timeline rendering professional internships and achievements.
-- **Skill Categorization:** Tech-stack grouped logically with distinct pill cards sporting exact brand-matching neon hues.
+## Where to start
 
-## 💻 Tech Stack
+- **[Project Galaxy](https://vigneshwaranr.vercel.app/projects)** — Explore seven projects in 3D or browse the cards for a quick overview. Start with MineLoop for hardware integration, GreenLedger for internship work, or FitSync for business workflows.
+- **[Experience](https://vigneshwaranr.vercel.app/experience)** and **[certifications](https://vigneshwaranr.vercel.app/certifications)** — See what I worked on during two remote internships and explore my MuleSoft and networking credentials.
+- **[Beyond the Code](https://vigneshwaranr.vercel.app/gallery)** — My photo journal starts with how Speak with Ikigai helped me overcome stage fright. It also follows my hackathon teams, MineLoop lab work and the Copado Community Chennai launch.
 
-- **Framework:** [React 19](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Animations:** [Framer Motion](https://www.framer.com/motion/)
-- **3D Particles:** OGL (custom webgl fragment shaders)
-- **Icons:** [React Icons](https://react-icons.github.io/react-icons/)
-- **Hosting/Deployment:** GitHub Actions + Vercel / Netlify
+## How it works
 
-## 🚀 Local Installation
+| Area | Implementation |
+| --- | --- |
+| Interface | React 19, Vite 8 and Tailwind CSS 4 with light and dark themes |
+| Motion and 3D | Framer Motion, GSAP, Three.js via React Three Fiber, and OGL. Visitors can skip the intro, reduce motion or use project cards. |
+| Coding profiles | [Profile API](api/profiles.js) and a [saved snapshot](src/profileStats.json) for when external services are unavailable |
+| Contact | [Server-side validation](api/contact.js), Cloudflare Turnstile verification, Upstash Redis rate limits and Resend email delivery |
+| Hosting | GitHub pushes to `main` trigger production builds on Vercel. [Section rewrites](vercel.json) let visitors open links like `/certifications` directly. |
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Vigneshwaran2502/Portfolio-creating-page.git
-   cd Portfolio-creating-page
-   ```
+## Run locally
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+Use Node.js 22.12+ and npm. You can explore the interface without email credentials.
 
-3. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
+```sh
+git clone https://github.com/Vigneshwaran2502/Portfolio.git
+cd Portfolio
+npm ci
+npm run dev
+```
 
-4. **Build for production:**
-   ```bash
-   npm run build
-   ```
+Open the localhost URL printed by Vite, usually [http://localhost:5173](http://localhost:5173). Use `localhost` for the development Turnstile widget.
 
-## 📬 Connect With Me!
+### Configure the contact form and SEO
 
-- GitHub: [@Vigneshwaran2502](https://github.com/Vigneshwaran2502)
-- LinkedIn: [vigneshwaran7002](https://www.linkedin.com/in/vigneshwaran7002/)
-- Email: [vigneshwaran25r@gmail.com](mailto:vigneshwaran25r@gmail.com)
+Copy [.env.example](.env.example) to `.env.local` and restart Vite after editing it. For production, set the variables in Vercel before building. Keep credentials out of Git and never prefix secrets with `VITE_`.
+
+| Variable | Purpose |
+| --- | --- |
+| `SITE_URL` | Full HTTPS origin including the scheme, e.g. `https://vigneshwaranr.vercel.app`. Used for canonical links, sharing metadata and the sitemap. |
+| `RESEND_API_KEY` | Resend key with sending access |
+| `CONTACT_FROM` | Sender address or display name and address accepted by Resend |
+| `TURNSTILE_SITE_KEY` | Public widget key for the permitted hostname |
+| `TURNSTILE_SECRET_KEY` | Matching key for server-side verification |
+| `UPSTASH_REDIS_REST_URL` | Redis REST endpoint for shared rate limits |
+| `UPSTASH_REDIS_REST_TOKEN` | Token with read and write access to that database |
+
+The recipient is defined in [src/profile.js](src/profile.js), separately from the sender. If you fork this project, change the recipient and profile links before testing delivery. Allow your deployment hostname in Turnstile and use a separate widget for local testing.
+
+### Checks and maintenance
+
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | Check the source with ESLint |
+| `npm run test:contact` | Test validation, verification, quotas and delivery with mocks. No real email is sent. |
+| `npm run build` | Create the production bundle in `dist/` |
+| `npm run preview` | Serve the built site locally with the contact and profile endpoints |
+| `npm run profiles:refresh` | Refresh the saved coding profile data manually |
+
+Development and production builds also [check the snapshot age](scripts/refresh-profiles.mjs) before starting. They attempt a refresh after seven days and keep the previous data if the request fails. This check runs when those commands start, independently of visitor traffic.
 
 ---
-*Built with React, Tailwind, and a lot of coffee ☕.*
+
+[LinkedIn](https://www.linkedin.com/in/vigneshwaran70/) · [GitHub](https://github.com/Vigneshwaran2502) · [Email me](mailto:vigneshwaran7002@gmail.com)
