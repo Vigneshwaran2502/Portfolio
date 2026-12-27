@@ -1,0 +1,38 @@
+:root{--track:60px}
+@media(max-width:700px){:root{--track:46px}}
+@media(prefers-reduced-motion:reduce){:root{--track:0px}}
+
+html{scroll-padding-top:var(--track)}
+nav.portfolio-nav{padding-top:var(--track)}
+.portfolio-nav>div:first-child{padding-block:10px}
+.scroll-track{position:fixed;inset:var(--track) 0 auto;height:2px;z-index:101;pointer-events:none}
+.scroll-track::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--accent),var(--highlight));box-shadow:0 0 8px var(--accent);transform-origin:left;transform:scaleX(var(--read))}
+.scroll-runner{
+  --width:calc(var(--track) * 180 / 134);
+  position:absolute;bottom:0;height:var(--track);width:var(--width);
+  left:clamp(0px,calc(100% * var(--read) - var(--width) / 2),calc(100% - var(--width)));
+  background-repeat:no-repeat;background-size:2000% 100%;
+  background-position:0 0;transform:scaleX(calc(var(--facing) * var(--pose-direction, 1)));
+}
+@media(prefers-reduced-motion:no-preference){
+  .scroll-track::before{transition:transform .22s ease-out}
+  .scroll-runner{
+    transition:left .22s ease-out;
+    animation:walk-cycle .8s steps(20) infinite paused;
+  }
+  .walking .scroll-runner,.scroll-runner[data-slot="theme"]{animation-play-state:running}
+}
+.doom-lane{position:relative;height:68px;overflow:hidden;pointer-events:none}
+.doom-lane::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--line)}
+.doom-walk{
+  position:absolute;width:90px;height:67px;
+  background:no-repeat 0 0 / 2200% 100%;
+}
+.doom-lane.in-view .doom-walk{
+  background-image:url('/assets/walk/mini-doom.png');
+  animation:cross-footer clamp(5s,var(--duration),16s) linear forwards,doom-stride .88s steps(22) infinite;
+}
+@keyframes doom-stride{to{background-position-x:104.76190476%}}
+@keyframes cross-footer{from{left:-90px}to{left:100%}}
+@keyframes walk-cycle{to{background-position-x:105.263157895%}}
+@media(prefers-reduced-motion:reduce){.doom-lane{display:none}}
