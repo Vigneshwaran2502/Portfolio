@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/:channel(linkedin|resume|github|apply|whatsapp)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/:section(home|about|skills|projects|experience|achievements|certifications|education|coding|gallery|contact|mineloop)",
       "destination": "/index.html"
     }
