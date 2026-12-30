@@ -1,8 +1,8 @@
 # Vigneshwaran R · Developer Portfolio
 
-[**Visit the portfolio**](https://vigneshwaranr.vercel.app/) · [Projects](https://vigneshwaranr.vercel.app/projects) · [Résumé (PDF)](https://vigneshwaranr.vercel.app/assets/Vigneshwaran_Resume.pdf) · [Contact](https://vigneshwaranr.vercel.app/contact)
+[**Visit the portfolio**](https://vigneshwaranr.vercel.app/github) · [Projects](https://vigneshwaranr.vercel.app/projects) · [Résumé (PDF)](https://vigneshwaranr.vercel.app/assets/Vigneshwaran_Resume.pdf) · [Contact](https://vigneshwaranr.vercel.app/contact)
 
-[![Vigneshwaran R’s portfolio preview. Open the live website.](public/portfolio-preview.png)](https://vigneshwaranr.vercel.app/)
+[![Vigneshwaran R’s portfolio preview. Open the live website.](public/portfolio-preview.png)](https://vigneshwaranr.vercel.app/github)
 
 I'm a Computer Science and Engineering student at Easwari Engineering College, Chennai, and a Salesforce Certified MuleSoft Developer. I built this portfolio to share my work in full-stack development and API integration, along with the people and experiences that shaped it.
 
@@ -11,6 +11,20 @@ I'm a Computer Science and Engineering student at Easwari Engineering College, C
 - **[Project Galaxy](https://vigneshwaranr.vercel.app/projects)** — Explore seven projects in 3D or browse the cards for a quick overview. Start with MineLoop for hardware integration, GreenLedger for internship work, or FitSync for business workflows.
 - **[Experience](https://vigneshwaranr.vercel.app/experience)** and **[certifications](https://vigneshwaranr.vercel.app/certifications)** — See what I worked on during two remote internships and explore my MuleSoft and networking credentials.
 - **[Beyond the Code](https://vigneshwaranr.vercel.app/gallery)** — My photo journal starts with how Speak with Ikigai helped me overcome stage fright. It also follows my hackathon teams, MineLoop lab work and the Copado Community Chennai launch.
+
+## Sharing links
+
+Use one entry path per channel. Each opens the same homepage and keeps its path in the browser so Vercel Web Analytics can group visits under **Pages**.
+
+| Placement | Link |
+| --- | --- |
+| LinkedIn Featured | https://vigneshwaranr.vercel.app/linkedin |
+| Résumé hyperlink | https://vigneshwaranr.vercel.app/resume |
+| GitHub profile | https://vigneshwaranr.vercel.app/github |
+| Job applications | https://vigneshwaranr.vercel.app/apply |
+| WhatsApp | https://vigneshwaranr.vercel.app/whatsapp |
+
+These paths identify the link used. Forwarded links keep their original label. The résumé path opens the portfolio, while the PDF link above downloads or displays the résumé.
 
 ## How it works
 
